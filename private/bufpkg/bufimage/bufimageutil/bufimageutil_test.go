@@ -256,6 +256,22 @@ func TestOptions(t *testing.T) {
 	})
 }
 
+func TestExcludeMethodTypes(t *testing.T) {
+	t.Parallel()
+	t.Run("exclude-output", func(t *testing.T) {
+		t.Parallel()
+		runDiffTest(t, "testdata/methods", "response.exclude.txtar", WithExcludeTypes("pkg.Response"))
+	})
+	t.Run("exclude-input", func(t *testing.T) {
+		t.Parallel()
+		runDiffTest(t, "testdata/methods", "request.exclude.txtar", WithExcludeTypes("pkg.Request"))
+	})
+	t.Run("include-package-exclude-output", func(t *testing.T) {
+		t.Parallel()
+		runDiffTest(t, "testdata/methods", "response.exclude.txtar", WithIncludeTypes("pkg"), WithExcludeTypes("pkg.Response"))
+	})
+}
+
 func TestOptionImports(t *testing.T) {
 	t.Parallel()
 

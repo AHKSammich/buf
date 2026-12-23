@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package pkg;
+
+import "b.proto";
+
+message Request {}
+
+service FooService {
+  rpc Get(Request) returns (Response);
+  rpc Ping(Request) returns (Request);
+}

@@ -1,0 +1,12 @@
+-- a.proto --
+syntax = "proto3";
+package pkg;
+service FooService {
+}
+-- b.proto --
+syntax = "proto3";
+package pkg;
+message Other {
+}
+message Response {
+}

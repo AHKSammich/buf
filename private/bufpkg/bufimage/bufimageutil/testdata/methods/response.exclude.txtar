@@ -1,0 +1,13 @@
+-- a.proto --
+syntax = "proto3";
+package pkg;
+message Request {
+}
+service FooService {
+  rpc Ping ( Request ) returns ( Request );
+}
+-- b.proto --
+syntax = "proto3";
+package pkg;
+message Other {
+}

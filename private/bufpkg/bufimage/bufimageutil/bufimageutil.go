@@ -395,6 +395,12 @@ func (t *transitiveClosure) includeType(
 		}
 		// Check if the type is already excluded.
 		if mode := t.elements[descriptorInfo.element]; mode == inclusionModeExcluded {
+			if method, ok := descriptorInfo.element.(*descriptorpb.MethodDescriptorProto); ok {
+				// The method may only be excluded because its input or output is.
+				if _, _, err := t.getMethodTypes(method, descriptorInfo.fullName, imageIndex); err != nil {
+					return fmt.Errorf("inclusion of type %q: %w", typeName, err)
+				}
+			}
 			return fmt.Errorf("inclusion of type %q: %w", typeName, ErrImageFilterTypeExcluded)
 		}
 		t.includedFiles[descriptorInfo.file.Path()] = struct{}{}
@@ -674,7 +680,7 @@ func (t *transitiveClosure) addElement(
 			inputMode, outputMode := t.elements[inputInfo.element], t.elements[outputInfo.element]
 			if inputMode == inclusionModeExcluded || outputMode == inclusionModeExcluded {
 				// The input or ouptut is excluded, so this method is also excluded.
-				t.elements[inputInfo.element] = inclusionModeExcluded
+				t.elements[method] = inclusionModeExcluded
 				continue
 			}
 			if err := t.addElement(method, "", false, imageIndex, opts); err != nil {
@@ -683,23 +689,9 @@ func (t *transitiveClosure) addElement(
 		}
 
 	case *descriptorpb.MethodDescriptorProto:
-		inputName := protoreflect.FullName(strings.TrimPrefix(typedDescriptor.GetInputType(), "."))
-		inputInfo, ok := imageIndex.ByName[inputName]
-		if !ok {
-			return fmt.Errorf("missing %q", inputName)
-		}
-		outputName := protoreflect.FullName(strings.TrimPrefix(typedDescriptor.GetOutputType(), "."))
-		outputInfo, ok := imageIndex.ByName[outputName]
-		if !ok {
-			return fmt.Errorf("missing %q", outputName)
-		}
-		if inputMode := t.elements[inputInfo.element]; inputMode == inclusionModeExcluded {
-			// The input is excluded, it's an error to include the method.
-			return fmt.Errorf("cannot include method %q as its input type %q is %w", descriptorInfo.fullName, inputInfo.fullName, ErrImageFilterTypeExcluded)
-		}
-		if outputMode := t.elements[outputInfo.element]; outputMode == inclusionModeExcluded {
-			// The output is excluded, it's an error to include the method.
-			return fmt.Errorf("cannot include method %q as its output type %q is %w", descriptorInfo.fullName, outputInfo.fullName, ErrImageFilterTypeExcluded)
+		inputInfo, outputInfo, err := t.getMethodTypes(typedDescriptor, descriptorInfo.fullName, imageIndex)
+		if err != nil {
+			return err
 		}
 		if err := t.addElement(inputInfo.element, descriptorInfo.file.Path(), false, imageIndex, opts); err != nil {
 			return err
@@ -756,6 +748,32 @@ func (t *transitiveClosure) addElement(
 	}
 
 	return nil
+}
+
+// getMethodTypes returns the input and output types of the given method. It is an
+// error if either of them is excluded, as the method cannot be included then.
+func (t *transitiveClosure) getMethodTypes(
+	method *descriptorpb.MethodDescriptorProto,
+	methodName protoreflect.FullName,
+	imageIndex *imageIndex,
+) (inputInfo elementInfo, outputInfo elementInfo, err error) {
+	inputName := protoreflect.FullName(strings.TrimPrefix(method.GetInputType(), "."))
+	inputInfo, ok := imageIndex.ByName[inputName]
+	if !ok {
+		return elementInfo{}, elementInfo{}, fmt.Errorf("missing %q", inputName)
+	}
+	outputName := protoreflect.FullName(strings.TrimPrefix(method.GetOutputType(), "."))
+	outputInfo, ok = imageIndex.ByName[outputName]
+	if !ok {
+		return elementInfo{}, elementInfo{}, fmt.Errorf("missing %q", outputName)
+	}
+	if t.elements[inputInfo.element] == inclusionModeExcluded {
+		return elementInfo{}, elementInfo{}, fmt.Errorf("cannot include method %q as its input type %q is %w", methodName, inputInfo.fullName, ErrImageFilterTypeExcluded)
+	}
+	if t.elements[outputInfo.element] == inclusionModeExcluded {
+		return elementInfo{}, elementInfo{}, fmt.Errorf("cannot include method %q as its output type %q is %w", methodName, outputInfo.fullName, ErrImageFilterTypeExcluded)
+	}
+	return inputInfo, outputInfo, nil
 }
 
 func (t *transitiveClosure) excludeType(
