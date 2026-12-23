@@ -40,6 +40,16 @@ func TestConfigMigrateV1BetaV1DefaultConfig(t *testing.T) {
 	testCompareConfigMigrate(t, "testdata/defaultv1beta1", 0, "")
 }
 
+func TestConfigMigrateV1DisabledChecks(t *testing.T) {
+	// Cannot be parallel since we chdir.
+	testCompareConfigMigrate(t, "testdata/disabledv1", 0, "")
+}
+
+func TestConfigMigrateV1WorkspaceDisabledChecks(t *testing.T) {
+	// Cannot be parallel since we chdir.
+	testCompareConfigMigrate(t, "testdata/disabledworkspacev1", 0, "")
+}
+
 func TestConfigMigrateUnknownVersion(t *testing.T) {
 	// Cannot be parallel since we chdir.
 	testCompareConfigMigrate(t, "testdata/unknown", 1, "decode buf.yaml: \"version\" is not set. Please add \"version: v2\"")

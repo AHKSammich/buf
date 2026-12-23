@@ -700,6 +700,17 @@ func equivalentCheckConfigInV2(
 	ruleType check.RuleType,
 	checkConfig bufconfig.CheckConfig,
 ) (bufconfig.CheckConfig, error) {
+	if checkConfig.Disabled() {
+		// The whole module is ignored, so keep ignoring it. Paths are relative to the module.
+		return bufconfig.NewEnabledCheckConfig(
+			bufconfig.FileVersionV2,
+			nil,
+			nil,
+			[]string{"."},
+			nil,
+			checkConfig.DisableBuiltin(),
+		)
+	}
 	// No need for custom lint/breaking plugins since there's no plugins to migrate from <=v1.
 	// TODO: If we ever need v3, then we will have to deal with this.
 	client, err := bufcheck.NewClient(logger)
