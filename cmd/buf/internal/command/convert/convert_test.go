@@ -427,6 +427,29 @@ func testNewCommand(use string) *appcmd.Command {
 	return NewCommand("convert", appext.NewBuilder("convert"))
 }
 
+func TestConvertAny(t *testing.T) {
+	t.Parallel()
+	expected := `{"payload":{"@type":"type.googleapis.com/any.Payload","text":"hello"}}`
+	// The result is the same whether the schema is the default input or given explicitly.
+	for _, schemaArgs := range [][]string{nil, {"."}, {"testdata/convert/any"}} {
+		appcmdtesting.Run(
+			t,
+			testNewCommand,
+			appcmdtesting.WithExpectedExitCode(0),
+			appcmdtesting.WithExpectedStdout(expected),
+			appcmdtesting.WithStdin(strings.NewReader(expected)),
+			appcmdtesting.WithArgs(
+				append(
+					schemaArgs,
+					"--type=any.Envelope",
+					"--from=-#format=json",
+					"--to=-#format=json",
+				)...,
+			),
+		)
+	}
+}
+
 func TestConvertEnumJSONName(t *testing.T) {
 	t.Parallel()
 	// Read the schema from source and from a prebuilt image.

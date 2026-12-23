@@ -189,10 +189,11 @@ func run(
 			resolveWellKnownType = true
 		}
 		if schemaImage != nil {
+			// This only checks that the type exists. Do not mutate the image in place, as
+			// messages can refer to types that this filter removes, such as in an Any.
 			_, filterErr := bufimageutil.FilterImage(
 				schemaImage,
 				bufimageutil.WithIncludeTypes(flags.Type),
-				bufimageutil.WithMutateInPlace(),
 			)
 			if errors.Is(filterErr, bufimageutil.ErrImageFilterTypeNotFound) {
 				resolveWellKnownType = true
