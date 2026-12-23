@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package acme.v1;
+
+message Req {}
+
+message Resp {}
+
+service Svc {
+  rpc Call(Req) returns (Resp);
+  rpc Ping(Req) returns (Req);
+}

@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package acme.v1;
+
+import "google/protobuf/any.proto";
+
+message Outer {
+  google.protobuf.Any payload = 1;
+}
+
+message Inner {
+  string msg = 1;
+}
