@@ -9,6 +9,8 @@
 - Fix `buf lsp serve` not exiting on the LSP `exit` notification when the client keeps stdin open.
 - Fix `buf config migrate` re-enabling lint and breaking checks that were disabled by ignoring the
   module directory, such as with `ignore: [.]`.
+- Fix `buf lint` and `buf breaking` failing on files with an unused `import option`, and images
+  built from such files being unreadable. The `IMPORT_USED` lint rule now reports these imports.
 
 ## [v1.76.0] - 2026-12-03
 

@@ -22,6 +22,7 @@ type fileImport struct {
 	imp      string
 	isPublic bool
 	isWeak   bool
+	isOption bool
 	isUnused bool
 	path     []int32
 }
@@ -53,6 +54,10 @@ func (f *fileImport) IsWeak() bool {
 	return f.isWeak
 }
 
+func (f *fileImport) IsOption() bool {
+	return f.isOption
+}
+
 func (f *fileImport) IsUnused() bool {
 	return f.isUnused
 }
@@ -67,6 +72,10 @@ func (f *fileImport) setIsPublic() {
 
 func (f *fileImport) setIsWeak() {
 	f.isWeak = true
+}
+
+func (f *fileImport) setIsOption() {
+	f.isOption = true
 }
 
 func (f *fileImport) setIsUnused() {

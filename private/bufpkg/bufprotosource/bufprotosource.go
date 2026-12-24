@@ -335,6 +335,8 @@ type FileImport interface {
 	Import() string
 	IsPublic() bool
 	IsWeak() bool
+	// IsOption returns true if this is an "import option", which only makes options available.
+	IsOption() bool
 	IsUnused() bool
 }
 
@@ -1040,6 +1042,8 @@ func PackageToNameToService(files ...File) (map[string]map[string]Service, error
 // A directly imported package will not be equal to the package, i.e. there will be no a -> a.
 //
 // Files with no packages are included with key "" to be consistent with other functions.
+//
+// Option imports are not included.
 func PackageToDirectlyImportedPackageToFileImports(files ...File) (map[string]map[string][]FileImport, error) {
 	filePathToFile, err := FilePathToFile(files...)
 	if err != nil {
@@ -1054,6 +1058,9 @@ func PackageToDirectlyImportedPackageToFileImports(files ...File) (map[string]ma
 			packageToDirectlyImportedPackageToFileImports[pkg] = directlyImportedPackageToFileImports
 		}
 		for _, fileImport := range file.FileImports() {
+			if fileImport.IsOption() {
+				continue
+			}
 			if importedFile, ok := filePathToFile[fileImport.Import()]; ok {
 				importedPkg := importedFile.Package()
 				if importedPkg != pkg {

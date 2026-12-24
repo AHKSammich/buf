@@ -296,6 +296,21 @@ func newFile(inputFile InputFile, resolver protodesc.Resolver) (*file, error) {
 		}
 		fileImport.setIsWeak()
 	}
+	// Option dependencies are added after the public and weak dependencies are resolved, as those
+	// only index into the regular dependencies. The unused dependency indexes count option
+	// dependencies after regular dependencies.
+	for optionDependencyIndex, optionDependency := range f.fileDescriptor.GetOptionDependency() {
+		fileImport, err := newFileImport(
+			f.descriptor,
+			optionDependency,
+			getOptionDependencyPath(optionDependencyIndex),
+		)
+		if err != nil {
+			return nil, err
+		}
+		fileImport.setIsOption()
+		f.fileImports = append(f.fileImports, fileImport)
+	}
 	for _, dependencyIndex := range inputFile.UnusedDependencyIndexes() {
 		if int(dependencyIndex) < 0 || len(f.fileImports) <= int(dependencyIndex) {
 			return nil, fmt.Errorf("got dependency index of %d but length of imports is %d", dependencyIndex, len(f.fileImports))

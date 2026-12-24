@@ -1340,6 +1340,9 @@ func handleLintStablePackageNoImportUnstable(
 		}
 		// Package is stable. Check imports.
 		for _, fileImport := range file.FileImports() {
+			if fileImport.IsOption() {
+				continue
+			}
 			if importedFile, ok := filePathToFile[fileImport.Import()]; ok {
 				importedFilePackageVersion, ok := protoversion.NewPackageVersionForPackage(importedFile.Package())
 				if !ok {

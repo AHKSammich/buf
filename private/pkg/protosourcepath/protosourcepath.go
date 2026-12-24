@@ -26,6 +26,7 @@ const (
 	dependenciesTypeTag        = int32(3)
 	syntaxTypeTag              = int32(12)
 	editionTypeTag             = int32(14)
+	optionDependenciesTypeTag  = int32(15)
 	messagesTypeTag            = int32(4)
 	enumsTypeTag               = int32(5)
 	servicesTypeTag            = int32(6)
@@ -108,7 +109,7 @@ func start(token int32, fullSourcePath protoreflect.SourcePath, index int, _ boo
 	case packageTypeTag, syntaxTypeTag, editionTypeTag:
 		// package, syntax, and edition are terminal paths, return the path and terminate here.
 		return nil, []protoreflect.SourcePath{currentPath(fullSourcePath, index)}, nil
-	case dependenciesTypeTag:
+	case dependenciesTypeTag, optionDependenciesTypeTag:
 		// We check to make sure that the length of the source path contains at least the current
 		// token and an index. This is because all source paths for dependencies are expected
 		// to have indices.

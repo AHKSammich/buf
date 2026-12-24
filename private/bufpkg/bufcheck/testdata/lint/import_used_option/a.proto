@@ -1,0 +1,14 @@
+edition = "2024";
+
+package a;
+
+import "unused.proto";
+import "used.proto";
+
+import option "used_option.proto";
+import option "unused_option.proto";
+
+message A {
+  option (used_option) = "a";
+  Used used = 1;
+}

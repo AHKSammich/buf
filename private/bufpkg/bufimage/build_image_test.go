@@ -270,6 +270,33 @@ func TestOptionDependency(t *testing.T) {
 	assert.Equal(t, wantOptionDependency, imageFromRequest.GetFile("a.proto").FileDescriptorProto().GetOptionDependency())
 }
 
+func TestUnusedOptionDependency(t *testing.T) {
+	// The index of an unused option dependency counts regular dependencies first,
+	// and must survive converting an image to and from its proto form.
+	t.Parallel()
+	moduleSet, err := bufmoduletesting.NewModuleSetForPathToData(
+		map[string][]byte{
+			"a.proto":    []byte(`edition = "2024"; package a; import "b.proto"; import option "opts.proto"; message A { b.B b = 1; }`),
+			"b.proto":    []byte(`edition = "2024"; package b; message B {}`),
+			"opts.proto": []byte(`edition = "2024"; package opts;`),
+		},
+	)
+	require.NoError(t, err)
+	image, err := bufimage.BuildImage(
+		t.Context(),
+		slogtestext.NewLogger(t),
+		bufmodule.ModuleSetToModuleReadBucketWithOnlyProtoFiles(moduleSet),
+	)
+	require.NoError(t, err)
+	require.Equal(t, []int32{1}, image.GetFile("a.proto").UnusedDependencyIndexes())
+
+	protoImage, err := bufimage.ImageToProtoImage(image)
+	require.NoError(t, err)
+	imageFromProto, err := bufimage.NewImageForProto(protoImage)
+	require.NoError(t, err)
+	assert.Equal(t, []int32{1}, imageFromProto.GetFile("a.proto").UnusedDependencyIndexes())
+}
+
 func TestCompareOptionDependencyIncludeImports(t *testing.T) {
 	t.Parallel()
 	dirPath := filepath.Join("testdata", "optiondependency")

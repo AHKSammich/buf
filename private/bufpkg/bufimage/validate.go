@@ -39,7 +39,8 @@ func validateProtoImage(protoImage *imagev1.Image) error {
 
 func validateProtoImageFile(protoImageFile *imagev1.ImageFile) error {
 	if protoImageFileExtension := protoImageFile.GetBufExtension(); protoImageFileExtension != nil {
-		lenDependencies := len(protoImageFile.GetDependency())
+		// Unused dependency indexes count option dependencies after regular dependencies.
+		lenDependencies := len(protoImageFile.GetDependency()) + len(protoImageFile.GetOptionDependency())
 		for _, index := range protoImageFileExtension.GetUnusedDependency() {
 			if int(index) >= lenDependencies || int(index) < 0 {
 				return fmt.Errorf("unused dependency index %d is out of range", index)

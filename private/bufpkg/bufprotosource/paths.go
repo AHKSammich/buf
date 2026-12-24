@@ -40,6 +40,10 @@ func getDependencyPath(dependencyIndex int) []int32 {
 	return []int32{3, int32(dependencyIndex)}
 }
 
+func getOptionDependencyPath(optionDependencyIndex int) []int32 {
+	return []int32{15, int32(optionDependencyIndex)}
+}
+
 func getMessagePath(topLevelMessageIndex int, nestedMessageIndexes ...int) []int32 {
 	path := []int32{4, int32(topLevelMessageIndex)}
 	for _, nestedMessageIndex := range nestedMessageIndexes {

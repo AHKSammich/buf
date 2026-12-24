@@ -206,6 +206,17 @@ func TestRunImportUsedLeadingDot(t *testing.T) {
 	)
 }
 
+func TestRunImportUsedOption(t *testing.T) {
+	t.Parallel()
+	testLint(
+		t,
+		"import_used_option",
+		bufanalysistesting.NewFileAnnotation(t, "a.proto", 5, 1, 5, 23, "IMPORT_USED"),
+		bufanalysistesting.NewFileAnnotation(t, "a.proto", 9, 1, 9, 37, "IMPORT_USED"),
+		bufanalysistesting.NewFileAnnotation(t, "b.proto", 5, 1, 5, 37, "IMPORT_USED"),
+	)
+}
+
 func TestRunEnumFirstValueZero(t *testing.T) {
 	t.Parallel()
 	testLint(
