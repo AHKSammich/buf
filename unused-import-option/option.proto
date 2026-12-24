@@ -1,0 +1,9 @@
+edition = "2024";
+
+package acme;
+
+import "google/protobuf/descriptor.proto";
+
+extend google.protobuf.MessageOptions {
+  string my_option = 50001;
+}
